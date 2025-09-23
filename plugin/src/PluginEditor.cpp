@@ -43,13 +43,33 @@ const char *getMimeForExtension(const juce::String &extension) {
 AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor(
     AudioPluginAudioProcessor &p)
     : AudioProcessorEditor(&p), processorRef(p),
-      webView{juce::WebBrowserComponent::Options{}.withResourceProvider(
-          [this](const auto &url) { return getResource(url); })} {
+      webView{juce::WebBrowserComponent::Options{}
+                  .withResourceProvider(
+                      [this](const auto &url) { return getResource(url); })
+                  .withNativeIntegrationEnabled()} {
 
   addAndMakeVisible(webView);
 
   // webView.goToURL("https://juce.com");
   webView.goToURL(webView.getResourceProviderRoot());
+
+  // This is a Lambda (?)
+  runJavascriptButton.onClick = [this] {
+    constexpr auto JAVASCRIPT_TO_RUN("window.alert('test')");
+    webView.evaluateJavascript(
+        JAVASCRIPT_TO_RUN,
+        [](juce::WebBrowserComponent::EvaluationResult result) {
+          if (const auto *resultPtr = result.getResult()) {
+            std::cout << "Javascript evaluation result: "
+                      << resultPtr->toString() << std::endl;
+          } else {
+            std::cout << "Javascript evaluation failed because "
+                      << result.getError()->message << std::endl;
+          }
+        });
+  };
+
+  addAndMakeVisible(runJavascriptButton);
 
   juce::ignoreUnused(processorRef);
 
@@ -60,7 +80,9 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor(
 AudioPluginAudioProcessorEditor::~AudioPluginAudioProcessorEditor() {}
 
 void AudioPluginAudioProcessorEditor::resized() {
-  webView.setBounds(getLocalBounds());
+  auto bounds = getLocalBounds();
+  webView.setBounds(bounds.removeFromRight(getWidth() / 2));
+  runJavascriptButton.setBounds(bounds.removeFromTop(50).reduced(5));
 }
 
 auto AudioPluginAudioProcessorEditor::getResource(const juce::String &url)
