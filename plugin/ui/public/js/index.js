@@ -1,6 +1,5 @@
-// Fails due to a missing dependency: plugin/ui/public/js/juce/index.js
-// Still work because the native WebView (from your JUCE C++ backend) injects window.__JUCE__
-// import * as Juce from "./juce/index.js";
+// Fails due to a missing dependency: plugin/ui/public/js/juce/check_native_interop.js
+import * as Juce from "./juce/index.js";
 
 function appendTextToBody(text) {
   const span = document.createElement("span")
@@ -10,10 +9,29 @@ function appendTextToBody(text) {
 
 const data = window.__JUCE__.initialisationData;
 
+const nativeFunction = Juce.getNativeFunction("nativeFunction");
+
+document.getElementById("vendor").innerHTML = data.vendor;
+document.getElementById("pluginName").innerHTML = data.pluginName;
+// TODO: Fix this one
+// document.getElementById("pluginVersion").innerHTML = data.pluginVersion;
+
 document.addEventListener("DOMContentLoaded", () => {
-  document.getElementById("vendor").innerHTML = data.vendor;
-  document.getElementById("pluginName").innerHTML = data.pluginName;
-  document.getElementById("pluginVersion").innerHTML = data.pluginVersion;
+  const button = document.getElementById("nativeFunctionButton");
+  button.addEventListener("click", () => {
+    nativeFunction("one", 2, null).then((result) => {
+      appendTextToBody(result);
+    })
+  })
+
+  const emitEventButton = document.getElementById("emitEventButton");
+  let emittedCount = 0;
+  emitEventButton.addEventListener("click", () => {
+    emittedCount++;
+    window.__JUCE__.backend.emitEvent("exampleJavascriptEvent", {
+      emittedCount
+    })
+  })
 })
 
 window.__JUCE__.backend.addEventListener(
@@ -22,3 +40,4 @@ window.__JUCE__.backend.addEventListener(
     appendTextToBody(objectFromCppBackend)
   }
 )
+

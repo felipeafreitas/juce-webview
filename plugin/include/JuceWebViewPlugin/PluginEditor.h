@@ -15,12 +15,20 @@ public:
 private:
   using Resource = juce::WebBrowserComponent::Resource;
   std::optional<Resource> getResource(const juce::String &url);
+
+  void nativeFunction(
+      const juce::Array<juce::var> &args,
+      juce::WebBrowserComponent::NativeFunctionCompletion completion);
+
   // This reference is provided as a quick way for your editor to
   // access the processor object that created it.
   AudioPluginAudioProcessor &processorRef;
 
   juce::TextButton runJavascriptButton{"Run some Javascript"};
   juce::TextButton emitJavascriptEventButton{"Emit Javascript Event"};
+
+  juce::Label labelUpdatedFromJavascript{"label",
+                                         "To be updated from Javascript"};
 
   juce::WebBrowserComponent webView;
 

@@ -36,3 +36,4 @@ target_compile_definitions(JuceWebViewPlugin
     JUCE_VST3_CAN_REPLACE_VST2=0)
 
   file(COPY "${CMAKE_CURRENT_SOURCE_DIR}/../libs/juce/modules/juce_gui_extra/native/javascript/index.js" DESTINATION "${CMAKE_CURRENT_SOURCE_DIR}/ui/public/js/juce/")
+  file(COPY "${CMAKE_CURRENT_SOURCE_DIR}/../libs/juce/modules/juce_gui_extra/native/javascript/check_native_interop.js" DESTINATION "${CMAKE_CURRENT_SOURCE_DIR}/ui/public/js/juce/")

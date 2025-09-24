@@ -51,7 +51,23 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor(
               // Passing the declared consts to the frontend
               .withInitialisationData("vendor", JUCE_COMPANY_NAME)
               .withInitialisationData("pluginName", JUCE_PRODUCT_NAME)
-              .withInitialisationData("pluginVersion", JUCE_PRODUCT_VERSION)} {
+              .withInitialisationData("pluginVersion", JUCE_PRODUCT_VERSION)
+              .withNativeFunction(
+                  juce::Identifier{"nativeFunction"},
+                  [this](const juce::Array<juce::var> &args,
+                         juce::WebBrowserComponent::NativeFunctionCompletion
+                             completion) {
+                    nativeFunction(args, std::move(completion));
+                  })
+              .withEventListener(
+                  "exampleJavascriptEvent",
+                  [this](juce::var objectFromFrontend) {
+                    labelUpdatedFromJavascript.setText(
+                        "Example Javascript event occured with value: " +
+                            objectFromFrontend.getProperty("emittedCount", 0)
+                                .toString(),
+                        juce::dontSendNotification);
+                  })} {
 
   addAndMakeVisible(webView);
 
@@ -84,6 +100,8 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor(
 
   addAndMakeVisible(emitJavascriptEventButton);
 
+  addAndMakeVisible(labelUpdatedFromJavascript);
+
   juce::ignoreUnused(processorRef);
 
   setResizable(true, true);
@@ -97,6 +115,7 @@ void AudioPluginAudioProcessorEditor::resized() {
   webView.setBounds(bounds.removeFromRight(getWidth() / 2));
   runJavascriptButton.setBounds(bounds.removeFromTop(50).reduced(5));
   emitJavascriptEventButton.setBounds(bounds.removeFromTop(50).reduced(5));
+  labelUpdatedFromJavascript.setBounds(bounds.removeFromTop(50).reduced(5));
 }
 
 auto AudioPluginAudioProcessorEditor::getResource(const juce::String &url)
@@ -117,6 +136,22 @@ auto AudioPluginAudioProcessorEditor::getResource(const juce::String &url)
   }
 
   return std::nullopt;
+}
+
+void AudioPluginAudioProcessorEditor::nativeFunction(
+    const juce::Array<juce::var> &args,
+    juce::WebBrowserComponent::NativeFunctionCompletion completion) {
+  juce::String concatenatedArgs;
+
+  for (const auto &arg : args) {
+    concatenatedArgs += arg.toString();
+  }
+
+  labelUpdatedFromJavascript.setText("Native function called with args: " +
+                                         concatenatedArgs,
+                                     juce::dontSendNotification);
+
+  completion("nativeFunction callback: All ok!");
 }
 
 } // namespace webview_plugin
