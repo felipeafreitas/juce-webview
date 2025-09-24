@@ -43,10 +43,15 @@ const char *getMimeForExtension(const juce::String &extension) {
 AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor(
     AudioPluginAudioProcessor &p)
     : AudioProcessorEditor(&p), processorRef(p),
-      webView{juce::WebBrowserComponent::Options{}
-                  .withResourceProvider(
-                      [this](const auto &url) { return getResource(url); })
-                  .withNativeIntegrationEnabled()} {
+      webView{
+          juce::WebBrowserComponent::Options{}
+              .withResourceProvider(
+                  [this](const auto &url) { return getResource(url); })
+              .withNativeIntegrationEnabled()
+              // Passing the declared consts to the frontend
+              .withInitialisationData("vendor", JUCE_COMPANY_NAME)
+              .withInitialisationData("pluginName", JUCE_PRODUCT_NAME)
+              .withInitialisationData("pluginVersion", JUCE_PRODUCT_VERSION)} {
 
   addAndMakeVisible(webView);
 
@@ -54,6 +59,7 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor(
   webView.goToURL(webView.getResourceProviderRoot());
 
   // This is a Lambda (?)
+  // Creates a Button that when clicked, run some javascript code
   runJavascriptButton.onClick = [this] {
     constexpr auto JAVASCRIPT_TO_RUN("window.alert('test')");
     webView.evaluateJavascript(
@@ -71,6 +77,13 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor(
 
   addAndMakeVisible(runJavascriptButton);
 
+  emitJavascriptEventButton.onClick = [this] {
+    static const juce::Identifier EVENT_ID{"exampleEvent"};
+    webView.emitEventIfBrowserIsVisible(EVENT_ID, 42.0);
+  };
+
+  addAndMakeVisible(emitJavascriptEventButton);
+
   juce::ignoreUnused(processorRef);
 
   setResizable(true, true);
@@ -83,6 +96,7 @@ void AudioPluginAudioProcessorEditor::resized() {
   auto bounds = getLocalBounds();
   webView.setBounds(bounds.removeFromRight(getWidth() / 2));
   runJavascriptButton.setBounds(bounds.removeFromTop(50).reduced(5));
+  emitJavascriptEventButton.setBounds(bounds.removeFromTop(50).reduced(5));
 }
 
 auto AudioPluginAudioProcessorEditor::getResource(const juce::String &url)

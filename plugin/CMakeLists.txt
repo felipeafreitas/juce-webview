@@ -8,6 +8,14 @@ juce_add_plugin(JuceWebViewPlugin
   FORMATS AU VST3 Standalone
 )
 
+# Injects these values to the variables in the frontend
+get_target_property(PRODUCT_NAME JuceWebViewPlugin JUCE_PRODUCT_NAME)
+get_target_property(COMPANY_NAME JuceWebViewPlugin JUCE_COMPANY_NAME)
+target_compile_definitions(JuceWebViewPlugin PRIVATE
+  JUCE_PRODUCT_NAME="${PRODUCT_NAME}"
+  JUCE_COMPANY_NAME="${COMPANY_NAME}"
+  JUCE_PRODUCT_VERSION="${PROJECT_VERSION}")
+
 target_sources(JuceWebViewPlugin
   PRIVATE src/PluginEditor.cpp src/PluginProcessor.cpp)
 

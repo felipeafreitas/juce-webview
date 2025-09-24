@@ -20,6 +20,7 @@ private:
   AudioPluginAudioProcessor &processorRef;
 
   juce::TextButton runJavascriptButton{"Run some Javascript"};
+  juce::TextButton emitJavascriptEventButton{"Emit Javascript Event"};
 
   juce::WebBrowserComponent webView;
 
